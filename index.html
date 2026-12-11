@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>العد التنازلي لاختبارات مركز قياس | أكاديمية المتميزون</title>
+<style>
+:root{--bg:#FCFBF7;--sf:#F6F4EC;--tx:#1E293B;--mu:#475569;--nv:#1B365D;--gd:#C69C3A;--gs:#E8D5A3;--bd:#E5E0D0;--gr:#2F7F73}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg) radial-gradient(#e6e1d0 1.5px,transparent 1.5px) 0 0/32px 32px;color:var(--tx);font-family:"Playpen Sans Arabic",Tahoma,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{text-align:center;padding:34px 16px 10px}
+.brand{color:var(--gd);font-size:20px;letter-spacing:.5px}
+h1{color:var(--nv);font-size:clamp(24px,4vw,40px);font-weight:600;margin:6px auto 0;padding-bottom:12px;border-bottom:4px solid var(--gd);display:inline-block}
+.sub{color:var(--mu);margin-top:12px;font-size:16px}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
+.chip{padding:6px 18px;border-radius:999px;font-size:15px;color:#fff}
+.chip.reg{background:var(--gd)}.chip.test{background:var(--nv)}
+main{width:100%;max-width:1180px;margin:0 auto;padding:12px 14px 30px;flex:1}
+.wrap{overflow-x:auto;border-radius:16px;border:2px solid var(--gd);background:#fff;box-shadow:0 6px 22px rgba(27,54,93,.08)}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th{background:var(--nv);color:#fff;font-weight:500;padding:14px 12px;font-size:16px}
+td{padding:12px;text-align:center;border-bottom:1px solid var(--bd);font-size:17px}
+tr.reg td{background:#FBF4E2}
+tr.test td{background:#EEF2F8}
+tr.group td{border-bottom:none}
+.type{font-weight:600;color:var(--nv);font-size:20px;background:var(--sf)!important;border-left:1px solid var(--bd)}
+.tag{display:inline-block;padding:5px 16px;border-radius:10px;color:#fff;font-size:15px;min-width:110px}
+tr.reg .tag{background:var(--gd)}
+tr.test .tag{background:var(--nv)}
+.cd{display:flex;gap:8px;justify-content:center;direction:rtl}
+.u{min-width:62px;border-radius:10px;padding:5px 6px;color:#fff}
+tr.reg .u{background:var(--gd)}tr.test .u{background:var(--nv)}
+.u b{display:block;font-size:24px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.u span{font-size:12px;opacity:.9}
+.done{color:var(--gr);font-weight:600;font-size:18px}
+.live{color:var(--gr);font-weight:600}
+.d{white-space:nowrap}
+footer{display:flex;justify-content:space-between;flex-direction:row-reverse;align-items:center;border-top:1px solid var(--bd);padding:14px 28px;color:var(--mu);font-size:15px;flex-wrap:wrap;gap:8px}
+footer .l{direction:ltr}
+.note{text-align:center;color:var(--mu);font-size:13px;margin-top:12px}
+@media(max-width:700px){td{font-size:15px}.u{min-width:54px}.u b{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">أكاديمية المتميزون</div>
+  <h1>العد التنازلي لاختبارات مركز قياس</h1>
+  <div class="sub">تابع موعد التسجيل وموعد بدء الاختبار لحظة بلحظة</div>
+  <div class="legend"><span class="chip reg">التسجيل</span><span class="chip test">بدء الاختبار</span></div>
+</header>
+
+<main>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>الاختبار</th><th>الحدث</th><th>التاريخ</th><th>الوقت</th><th>المتبقي</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <div class="note">التوقيت بتوقيت مكة المكرمة (GMT+3) • العداد يتحدث تلقائيًا كل ثانية</div>
+</main>
+
+<footer>
+  <div class="l">mtmezon.com | info@mtmezon.com</div>
+  <div>أكاديمية المتميزون</div>
+</footer>
+
+<script>
+/* ===== عدّل المواعيد من هنا فقط =====
+   الصيغة: السنة-الشهر-اليومTالساعة:الدقيقة:00+03:00
+   المواعيد التالية أمثلة، استبدلها بالمواعيد الرسمية من مركز قياس. */
+const TESTS=[
+  {name:"القدرات (كمي/لفظي)", reg:"2027-01-05T08:00:00+03:00", exam:"2027-02-20T16:00:00+03:00"},
+  {name:"التحصيلي",            reg:"2027-01-12T08:00:00+03:00", exam:"2027-03-06T16:00:00+03:00"},
+  {name:"STEP",                reg:"2027-01-20T08:00:00+03:00", exam:"2027-03-20T14:00:00+03:00"}
+];
+
+const AD=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const fmtD=new Intl.DateTimeFormat('ar-SA-u-nu-arab-ca-gregory',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fmtT=new Intl.DateTimeFormat('ar-SA-u-nu-arab-ca-gregory',{timeZone:'Asia/Riyadh',hour:'numeric',minute:'2-digit',hour12:true});
+
+function diff(now,target){
+  let ms=target-now; if(ms<=0) return null;
+  let m=0,c=new Date(now);
+  while(true){const n=new Date(c);n.setMonth(n.getMonth()+1);if(n<=target){c=n;m++}else break}
+  let r=Math.floor((target-c)/1000);
+  const d=Math.floor(r/86400);r%=86400;
+  const h=Math.floor(r/3600);r%=3600;
+  return{m,d,h,mi:Math.floor(r/60),s:r%60};
+}
+const unit=(v,l)=>`<div class="u"><b>${AD(String(v).padStart(2,'0'))}</b><span>${l}</span></div>`;
+
+const tb=document.getElementById('tb');
+const cells=[];
+TESTS.forEach(t=>{
+  [['reg','بدء التسجيل',t.reg],['test','بدء الاختبار',t.exam]].forEach(([k,label,iso],i)=>{
+    const dt=new Date(iso),tr=document.createElement('tr');
+    tr.className=k+(i==0?' group':'');
+    tr.innerHTML=(i==0?`<td class="type" rowspan="2">${t.name}</td>`:'')+
+      `<td><span class="tag">${label}</span></td>
+       <td class="d">${fmtD.format(dt)}</td>
+       <td class="d">${fmtT.format(dt)}</td>
+       <td class="cdc"></td>`;
+    tb.appendChild(tr);
+    cells.push({el:tr.querySelector('.cdc'),dt,k});
+  });
+});
+
+function tick(){
+  const now=new Date();
+  cells.forEach(c=>{
+    const x=diff(now,c.dt);
+    c.el.innerHTML=x?`<div class="cd">${unit(x.m,'شهر')}${unit(x.d,'يوم')}${unit(x.h,'ساعة')}${unit(x.mi,'دقيقة')}${unit(x.s,'ثانية')}</div>`
+      :`<span class="done">${c.k=='reg'?'✔ التسجيل مفتوح':'✔ بدأ الاختبار'}</span>`;
+  });
+}
+tick();
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',tick);
+</script>
+</body>
+</html>
